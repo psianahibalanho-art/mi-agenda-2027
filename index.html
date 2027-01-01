@@ -466,6 +466,52 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
 .gform .wide{grid-column:1 / -1}
 @media (max-width:380px){.gform{grid-template-columns:1fr}}
 
+
+/* ---------- bienvenida ---------- */
+.welcome{
+  position:fixed;inset:0;z-index:100;background:var(--bg);
+  display:flex;flex-direction:column;
+  padding:calc(26px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left));
+  overflow-y:auto;animation:fadeUp .45s var(--ease) both;
+}
+.welcome[hidden]{display:none !important}
+.w-inner{max-width:480px;margin:auto;width:100%;display:flex;flex-direction:column;gap:2px}
+.w-dots{display:flex;gap:6px;justify-content:center;margin-bottom:28px}
+.w-dots i{width:7px;height:7px;border-radius:999px;background:var(--line-strong);display:block;transition:width .3s var(--ease),background .3s}
+.w-dots i.on{width:22px;background:var(--accent)}
+.w-slide{animation:fadeUp .4s var(--ease) both}
+.w-slide[hidden]{display:none !important}
+.w-mark{font-size:44px;line-height:1;margin-bottom:16px;animation:floatY 3s ease-in-out infinite}
+.w-title{
+  font-family:var(--display);font-size:clamp(28px,8vw,38px);font-weight:900;
+  letter-spacing:-.05em;line-height:1.04;margin:0 0 14px;
+}
+.w-title em{font-style:normal;color:var(--accent)}
+.w-text{font-size:16px;line-height:1.55;color:var(--ink-soft);margin:0 0 14px}
+.w-text b{color:var(--ink);font-weight:600}
+.w-list{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:13px}
+.w-list li{display:flex;gap:12px;align-items:flex-start;animation:slideIn .4s var(--ease) both}
+.w-list li:nth-child(2){animation-delay:.07s}.w-list li:nth-child(3){animation-delay:.14s}
+.w-list li:nth-child(4){animation-delay:.21s}.w-list li:nth-child(5){animation-delay:.28s}
+.w-list .em{font-size:21px;line-height:1.25;flex:none}
+.w-list .tx{font-size:15px;line-height:1.45;color:var(--ink-soft)}
+.w-list .tx b{display:block;color:var(--ink);font-family:var(--display);font-weight:800;letter-spacing:-.025em;font-size:15.5px}
+.w-note{
+  background:var(--amarillo-suave);border-radius:var(--r-lg);padding:18px;margin-top:20px;
+  font-size:15px;line-height:1.5;color:var(--deep);
+}
+:root[data-theme="dark"] .w-note{color:var(--ink);border:1px solid var(--line)}
+.w-note b{font-weight:700}
+.w-note .hd{
+  font-family:var(--display);font-weight:900;letter-spacing:-.03em;font-size:17px;
+  display:flex;align-items:center;gap:8px;margin-bottom:8px;
+}
+.w-actions{display:flex;gap:10px;align-items:center;margin-top:28px}
+.w-actions .btn{flex:1;text-align:center;padding:15px 18px;font-size:16px}
+.w-skip{font-size:13.5px;color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+.w-skip:hover{color:var(--accent)}
+.w-name{margin-top:20px}
+
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
   .q-card::after{display:none}
@@ -813,12 +859,69 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
     </div>
   </div>
 
+  <div class="card">
+    <h3>👋 Bienvenida</h3>
+    <p class="hint">Volvé a ver las pantallas del comienzo, con la explicación de cómo funciona y del respaldo.</p>
+    <div class="btn-row"><button class="btn ghost" id="btnWelcome" type="button">Ver la bienvenida</button></div>
+  </div>
+
   <div class="card flat">
     <p class="hint" style="margin:0">Una agenda no sirve por lo prolija que queda, sino por lo que te devuelve cuando la releés. Anotá aunque sea mal. Un renglón cuenta.</p>
   </div>
 </section>
 
 </main>
+
+
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-label="Bienvenida">
+  <div class="w-inner">
+    <div class="w-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+
+    <section class="w-slide" data-step="0">
+      <div class="w-mark" aria-hidden="true">🤍</div>
+      <h1 class="w-title">Esta agenda se escribe en <em>un minuto</em>.</h1>
+      <p class="w-text">No es para que quede linda. Es para que dentro de un año puedas releerla y ver, con tus propias palabras, quién fuiste.</p>
+      <p class="w-text">Cada día trae una pregunta distinta. Son 366, y ninguna se repite.</p>
+      <label class="fld w-name">
+        <span class="fld-label">¿Cómo te llamás? (opcional)</span>
+        <input type="text" id="wName" placeholder="Tu nombre" maxlength="40" autocomplete="given-name">
+      </label>
+      <div class="w-actions">
+        <button class="btn coral" type="button" data-w="next">Empezar</button>
+      </div>
+    </section>
+
+    <section class="w-slide" data-step="1" hidden>
+      <div class="w-mark" aria-hidden="true">🗓️</div>
+      <h1 class="w-title">Qué vas a encontrar.</h1>
+      <ul class="w-list">
+        <li><span class="em" aria-hidden="true">✍️</span><span class="tx"><b>Mi día</b>Ánimo, energía, movimiento, sueño, agua, gastos, tres prioridades y un diario libre.</span></li>
+        <li><span class="em" aria-hidden="true">🌱</span><span class="tx"><b>Hábitos</b>Los escribís vos, con tus palabras. Los tildás cada día y ves tu racha.</span></li>
+        <li><span class="em" aria-hidden="true">📌</span><span class="tx"><b>Calendario</b>Citas, eventos y cumpleaños. Los cumpleaños se repiten solos cada año.</span></li>
+        <li><span class="em" aria-hidden="true">🏆</span><span class="tx"><b>Cierre de mes</b>Un resumen de tus hitos que se arma solo con lo que anotaste.</span></li>
+        <li><span class="em" aria-hidden="true">🕯️</span><span class="tx"><b>Cierre de año</b>Nueve preguntas para mirar el año entero, y una carta al que viene.</span></li>
+      </ul>
+      <div class="w-actions">
+        <button class="btn ghost" type="button" data-w="prev">Atrás</button>
+        <button class="btn coral" type="button" data-w="next">Seguir</button>
+      </div>
+    </section>
+
+    <section class="w-slide" data-step="2" hidden>
+      <div class="w-mark" aria-hidden="true">🔒</div>
+      <h1 class="w-title">Lo que escribís es <em>solo tuyo</em>.</h1>
+      <p class="w-text">Todo queda guardado en este dispositivo, en este navegador. No viaja a ningún servidor, no hay cuentas y nadie más puede leerlo. Ni siquiera quien te compartió la agenda.</p>
+      <div class="w-note">
+        <div class="hd"><span aria-hidden="true">⚠️</span>Por eso, una cosa importante</div>
+        Si borrás los datos del navegador o cambiás de teléfono, <b>se pierde</b>. Una vez por mes entrá a <b>Ajustes → Copiar respaldo</b> y guardá ese texto donde quieras: un mail, una nota. Con eso recuperás todo en cualquier dispositivo.
+      </div>
+      <div class="w-actions">
+        <button class="btn ghost" type="button" data-w="prev">Atrás</button>
+        <button class="btn coral" type="button" data-w="done">Entendido, arrancar</button>
+      </div>
+    </section>
+  </div>
+</div>
 
 <nav class="nav" aria-label="Secciones">
   <div class="nav-inner">

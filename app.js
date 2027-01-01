@@ -1066,6 +1066,43 @@ addEventListener("hashchange", () => {
 });
 addEventListener("beforeunload", flush);
 
+/* ===== bienvenida ===== */
+const KEY_W = KEY + ":bienvenida";
+let wStep = 0;
+function mostrarBienvenida(){
+  wStep = 0;
+  $("wName").value = S.name || "";
+  pintarBienvenida();
+  $("welcome").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("wName").focus({preventScroll:true});
+}
+function pintarBienvenida(){
+  document.querySelectorAll("#welcome .w-slide").forEach(sl => {
+    sl.hidden = Number(sl.dataset.step) !== wStep;
+  });
+  document.querySelectorAll("#welcome .w-dots i").forEach((d,i) => d.classList.toggle("on", i === wStep));
+  $("welcome").scrollTop = 0;
+}
+function cerrarBienvenida(){
+  const n = $("wName").value.trim();
+  if(n && !S.name){ S.name = n; save(); flush(); if(vista === "ajustes") renderAjustes(); }
+  try{ localStorage.setItem(KEY_W, "1"); }catch(e){}
+  $("welcome").hidden = true;
+  document.body.style.overflow = "";
+}
+document.querySelectorAll("#welcome [data-w]").forEach(b => {
+  b.onclick = () => {
+    const a = b.dataset.w;
+    if(a === "done"){ cerrarBienvenida(); return; }
+    wStep = Math.min(2, Math.max(0, wStep + (a === "next" ? 1 : -1)));
+    pintarBienvenida();
+  };
+});
+$("wName").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); wStep = 1; pintarBienvenida(); } };
+addEventListener("keydown", e => { if(e.key === "Escape" && !$("welcome").hidden) cerrarBienvenida(); });
+$("btnWelcome").onclick = mostrarBienvenida;
+
 /* ===== arranque, con recuperación al republicar ===== */
 function arrancar(d){
   d = d || {};
@@ -1075,6 +1112,9 @@ function arrancar(d){
   const h = location.hash.slice(1);
   vista = d.vista || (["dia","habitos","mes","ano","ajustes"].includes(h) ? h : "dia");
   irA(vista);
+  let vista_ya = "1";
+  try{ vista_ya = localStorage.getItem(KEY_W); }catch(e){}
+  if(!vista_ya) mostrarBienvenida();
 }
 window.claude?.hot?.snapshot?.(() => { flush(); return { vista, cur: iso(cur), mesVista, mesHab }; });
 if(window.claude?.hot?.ready) window.claude.hot.ready(arrancar);
