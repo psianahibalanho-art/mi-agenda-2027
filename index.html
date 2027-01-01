@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D211D" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi agenda">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Una agenda para escribir tu día en un minuto: ánimo, movimiento, hábitos, gastos y una pregunta distinta cada día.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mi agenda 2027</title>
+<meta name="claude:search" content="Agenda digital personal para el año 2027. Cada día se registra ánimo, energía, movimiento, sueño, hidratación, alimentación, gastos, tres prioridades y un diario libre, junto con una pregunta de autoconocimiento distinta para cada fecha y un tracker de hábitos que cada persona define. Cada mes abre con un calendario para citas, eventos y cumpleaños, y cierra con un resumen automático de hitos; el año termina con una reflexión de cierre. Estética cálida en crema, verde profundo, coral y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: columna angosta tipo libreta. Titulares en grotesca pesada con tracking negativo,
+   cuerpo en Instrument Sans, etiquetas en mono. Todo entra con un movimiento corto hacia arriba. */
+:root{
+  --verde:#123B34;
+  --coral:#FF6A4B;
+  --amarillo:#F5C542;
+  --amarillo-suave:#FBF0C4;
+  --crema:#F4EEE2;
+  --grafito:#1C1D1C;
+
+  --bg:var(--crema);
+  --surface:#FFFBF3;
+  --surface-2:#FAF4E8;
+  --ink:var(--grafito);
+  --ink-soft:#5E5B55;
+  --ink-faint:#8C877E;
+  --line:#E2D9C8;
+  --line-strong:#C9BDA6;
+  --accent:var(--coral);
+  --accent-ink:#FFFFFF;
+  --deep:var(--verde);
+  --ok:#2F7D5F;
+  --shadow:0 1px 2px rgba(28,29,28,.04), 0 6px 18px -10px rgba(28,29,28,.16);
+  --shadow-lift:0 2px 4px rgba(28,29,28,.05), 0 14px 32px -14px rgba(28,29,28,.26);
+
+  --display:"Inter",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono",ui-monospace,monospace;
+
+  --r:14px;
+  --r-lg:22px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D211D; --surface:#123B34; --surface-2:#16463D;
+    --ink:#F4EEE2; --ink-soft:#C6D6CF; --ink-faint:#92A8A1;
+    --line:#245048; --line-strong:#356B60;
+    --accent:#FF7E61; --accent-ink:#1C1D1C;
+    --amarillo-suave:#2C3B24; --ok:#6FC79C;
+    --shadow:0 1px 2px rgba(0,0,0,.2), 0 6px 18px -10px rgba(0,0,0,.5);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.25), 0 14px 32px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D211D; --surface:#123B34; --surface-2:#16463D;
+  --ink:#F4EEE2; --ink-soft:#C6D6CF; --ink-faint:#92A8A1;
+  --line:#245048; --line-strong:#356B60;
+  --accent:#FF7E61; --accent-ink:#1C1D1C;
+  --amarillo-suave:#2C3B24; --ok:#6FC79C;
+  --shadow:0 1px 2px rgba(0,0,0,.2), 0 6px 18px -10px rgba(0,0,0,.5);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.25), 0 14px 32px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* ---------- movimiento ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{transform:scale(.82);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drawIn{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes riseUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes flame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.18) rotate(3deg)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes sheen{from{background-position:-160% 0}to{background-position:260% 0}}
+
+.wrap{max-width:720px;margin:0 auto;padding:0 calc(18px + env(safe-area-inset-right)) 150px calc(18px + env(safe-area-inset-left))}
+section > *{animation:fadeUp .44s var(--ease) both}
+section > *:nth-child(1){animation-delay:.02s}
+section > *:nth-child(2){animation-delay:.06s}
+section > *:nth-child(3){animation-delay:.10s}
+section > *:nth-child(4){animation-delay:.14s}
+section > *:nth-child(5){animation-delay:.18s}
+section > *:nth-child(6){animation-delay:.21s}
+section > *:nth-child(7){animation-delay:.24s}
+section > *:nth-child(8){animation-delay:.27s}
+section > *:nth-child(n+9){animation-delay:.3s}
+
+/* ---------- barra superior ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:calc(13px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 12px calc(18px + env(safe-area-inset-left));
+}
+.topbar-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.brand b{color:var(--ink-soft);font-weight:500}
+.theme-btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  transition:transform .2s var(--spring),border-color .2s,color .2s;
+}
+.theme-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.theme-btn:active{transform:scale(.93)}
+
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h2,h3{font-weight:800;letter-spacing:-.035em}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 7px}
+
+/* ---------- navegación ---------- */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+}
+.nav-inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 2px 6px;border-radius:14px;
+  font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:-.02em;color:var(--ink-faint);
+  transition:background .26s var(--ease),color .26s var(--ease),transform .3s var(--spring);
+}
+.nav button .ic{font-size:17px;line-height:1.15;transition:transform .34s var(--spring)}
+.nav button:active{transform:scale(.9)}
+.nav button[aria-current="page"]{background:var(--deep);color:#F4EEE2}
+.nav button[aria-current="page"] .ic{transform:translateY(-1px) scale(1.14)}
+:root[data-theme="dark"] .nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}}
+
+/* ---------- tarjetas ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:19px;margin-top:14px;box-shadow:var(--shadow);
+  transition:box-shadow .3s var(--ease);
+}
+.card:focus-within{box-shadow:var(--shadow-lift)}
+.card.flat{background:transparent;border-style:dashed;box-shadow:none}
+.card h2{font-size:21px}
+.card h3{font-size:16.5px}
+.hint{font-size:13px;color:var(--ink-faint);margin:6px 0 0;line-height:1.45}
+
+/* ---------- cabecera del día ---------- */
+.dayhead{padding:24px 0 4px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.arrow{
+  width:40px;height:40px;flex:none;border:1px solid var(--line);border-radius:999px;
+  display:grid;place-items:center;color:var(--ink-soft);font-size:18px;line-height:1;
+  background:var(--surface);
+  transition:transform .3s var(--spring),border-color .2s,color .2s,box-shadow .2s;
+}
+.arrow:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--shadow)}
+.arrow:active{transform:scale(.88)}
+.daytitle{text-align:center;flex:1;min-width:0}
+.dow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.dnum{
+  font-family:var(--display);font-size:clamp(30px,9vw,42px);font-weight:900;
+  letter-spacing:-.05em;line-height:1.02;margin:3px 0 0;
+}
+.dnum em{font-style:normal;color:var(--accent)}
+.dmeta{font-size:12.5px;color:var(--ink-faint);margin-top:5px;font-variant-numeric:tabular-nums}
+.datepick{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
+.datepick input{
+  font-family:var(--mono);font-size:12.5px;background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--ink-soft);
+  transition:border-color .2s;
+}
+.datepick input:hover{border-color:var(--line-strong)}
+.ring{width:42px;height:42px;flex:none;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.ring .bgc{stroke:var(--line)}
+.ring .fgc{stroke:var(--accent);transition:stroke-dashoffset .8s var(--ease)}
+.ringwrap{position:relative;display:grid;place-items:center}
+.ringwrap span{position:absolute;font-family:var(--display);font-size:11px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+/* ---------- pregunta del día ---------- */
+.q-card{
+  background:var(--amarillo-suave);border:1px solid transparent;
+  border-radius:var(--r-lg);padding:21px;margin-top:16px;position:relative;overflow:hidden;
+}
+.q-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.42) 48%,transparent 62%);
+  background-size:220% 100%;animation:sheen 3.4s var(--ease) .5s 1 both;
+}
+:root[data-theme="dark"] .q-card{border-color:var(--line)}
+:root[data-theme="dark"] .q-card::after{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.07) 48%,transparent 62%);background-size:220% 100%}
+.q-card .eyebrow{color:#8A6B12;position:relative;z-index:1}
+:root[data-theme="dark"] .q-card .eyebrow{color:var(--amarillo)}
+.q-text{
+  font-family:var(--display);font-size:clamp(20px,5.4vw,24px);font-weight:800;
+  line-height:1.2;letter-spacing:-.04em;color:var(--deep);position:relative;z-index:1;
+}
+:root[data-theme="dark"] .q-text{color:var(--ink)}
+.q-card label,.q-card textarea{position:relative;z-index:1}
+
+/* ---------- controles ---------- */
+label.fld{display:block;margin-top:15px}
+.fld-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:7px}
+input[type=text],input[type=number],textarea,select{
+  width:100%;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--r);padding:11px 13px;resize:vertical;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.q-card input[type=text],.q-card textarea{background:rgba(255,255,255,.74);border-color:rgba(0,0,0,.09)}
+:root[data-theme="dark"] .q-card input[type=text],:root[data-theme="dark"] .q-card textarea{background:rgba(0,0,0,.2);border-color:var(--line)}
+textarea{min-height:92px;line-height:1.5}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent)}
+input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
+
+.scale{display:flex;gap:7px;flex-wrap:wrap}
+.scale button{
+  flex:1;min-width:52px;border:1px solid var(--line);border-radius:var(--r);
+  padding:9px 3px 8px;background:var(--surface-2);
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  transition:transform .3s var(--spring),background .22s,border-color .22s,color .22s;
+}
+.scale button .em{font-size:21px;line-height:1.25;filter:grayscale(.65) opacity(.6);transition:filter .25s,transform .35s var(--spring)}
+.scale button .nb{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:-.02em;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.scale button:hover{border-color:var(--line-strong)}
+.scale button:hover .em{filter:grayscale(.2) opacity(.9)}
+.scale button:active{transform:scale(.92)}
+.scale button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
+.scale button[aria-pressed="true"] .em{filter:none;transform:scale(1.2);animation:bump .45s var(--spring)}
+.scale button[aria-pressed="true"] .nb{color:#F4EEE2}
+.scale.warm button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.scale.warm button[aria-pressed="true"] .nb{color:var(--accent-ink)}
+.scale-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint);margin-top:6px}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;
+  color:var(--ink-soft);background:var(--surface-2);
+  transition:transform .28s var(--spring),background .22s,border-color .22s,color .22s;
+}
+.chip:hover{border-color:var(--line-strong)}
+.chip:active{transform:scale(.93)}
+.chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#F4EEE2}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:430px){.row3{grid-template-columns:1fr 1fr}}
+
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);overflow:hidden}
+.stepper button{width:42px;height:46px;font-size:20px;color:var(--ink-soft);flex:none;transition:background .2s,color .2s,transform .2s var(--spring)}
+.stepper button:hover{background:var(--line);color:var(--ink)}
+.stepper button:active{transform:scale(.85)}
+.stepper .val{flex:1;text-align:center;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stepper .val small{font-weight:500;font-size:12px;color:var(--ink-faint);margin-left:3px;letter-spacing:0}
+.drops{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px;font-size:15px;line-height:1}
+.drops i{font-style:normal;animation:popIn .3s var(--spring) both}
+.drops i.off{filter:grayscale(1);opacity:.28}
+
+/* ---------- tareas ---------- */
+.task{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.task:last-child{border-bottom:none}
+.tick{
+  width:22px;height:22px;flex:none;border:1.8px solid var(--line-strong);border-radius:7px;
+  display:grid;place-items:center;color:transparent;
+  transition:background .24s var(--ease),border-color .24s,transform .34s var(--spring);
+}
+.tick svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.tick:active{transform:scale(.85)}
+.tick[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#F4EEE2;animation:bump .4s var(--spring)}
+.task input{flex:1;background:transparent;border:none;border-radius:0;padding:2px 0}
+.task input:focus{box-shadow:none;border-bottom:1px solid var(--accent)}
+.task.done input{text-decoration:line-through;color:var(--ink-faint)}
+
+/* ---------- hábitos ---------- */
+.habit-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line);animation:slideIn .3s var(--ease) both}
+.habit-row:last-of-type{border-bottom:none}
+.habit-name{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.habit-streak{font-family:var(--mono);font-size:11px;color:var(--ink-faint);white-space:nowrap;display:flex;align-items:center;gap:3px}
+.habit-streak .fire{display:inline-block;animation:flame 1.7s ease-in-out infinite}
+.habit-del{color:var(--ink-faint);font-size:18px;line-height:1;padding:4px 7px;border-radius:9px;transition:color .2s,background .2s,transform .2s var(--spring)}
+.habit-del:hover{color:var(--accent);background:var(--surface-2)}
+.habit-del:active{transform:scale(.85)}
+.add-row{display:flex;gap:9px;margin-top:15px}
+.add-row input{flex:1}
+.alldone{
+  display:flex;align-items:center;gap:9px;margin-top:14px;padding:11px 14px;border-radius:var(--r);
+  background:var(--amarillo-suave);font-size:14px;color:var(--deep);animation:popIn .45s var(--spring) both;
+}
+:root[data-theme="dark"] .alldone{color:var(--ink)}
+.alldone .em{font-size:19px;animation:floatY 2.2s ease-in-out infinite}
+.btn{
+  background:var(--deep);color:#F4EEE2;border-radius:var(--r);padding:12px 18px;
+  font-family:var(--display);font-weight:800;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;
+  transition:transform .26s var(--spring),filter .2s,box-shadow .24s;
+}
+.btn:hover{filter:brightness(1.13);box-shadow:var(--shadow)}
+.btn:active{transform:scale(.95)}
+.btn.coral{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);filter:none}
+
+.grid-hab{width:100%;overflow-x:auto;margin-top:8px}
+.grid-hab table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+.grid-hab th{font-family:var(--mono);font-size:9.5px;font-weight:400;color:var(--ink-faint);text-align:center;padding:0 0 2px;min-width:17px}
+.grid-hab td.hname{font-size:13px;text-align:right;padding-right:8px;white-space:nowrap;max-width:128px;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;background:var(--surface)}
+.cellbox{width:17px;height:17px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);display:block;transition:transform .2s var(--spring)}
+.cellbox.on{background:var(--deep);border-color:var(--deep);animation:popIn .3s var(--spring) both}
+.cellbox.today{box-shadow:0 0 0 2px var(--accent)}
+
+/* ---------- métricas ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:11px;margin-top:15px}
+.tile{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:13px;
+  animation:popIn .38s var(--ease) both;transition:transform .25s var(--ease),border-color .25s;
+}
+.tile:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.tile:nth-child(2){animation-delay:.04s}.tile:nth-child(3){animation-delay:.08s}
+.tile:nth-child(4){animation-delay:.12s}.tile:nth-child(5){animation-delay:.16s}
+.tile:nth-child(6){animation-delay:.2s}.tile:nth-child(7){animation-delay:.24s}
+.tile:nth-child(8){animation-delay:.28s}
+.tile .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;gap:5px}
+.tile .v{font-family:var(--display);font-size:27px;font-weight:900;letter-spacing:-.045em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.05}
+.tile .v small{font-size:13px;font-weight:600;color:var(--ink-faint);margin-left:2px;letter-spacing:-.02em}
+.tile .s{font-size:11.5px;color:var(--ink-faint);margin-top:3px}
+
+.bar{height:9px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--accent);transform-origin:left;animation:growX .7s var(--ease) both}
+.bar i.deep{background:var(--deep)}
+.barline{display:flex;align-items:center;gap:10px;margin-top:12px}
+.barline .nm{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.barline .pc{font-family:var(--mono);font-size:12px;color:var(--ink-faint);width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.barline .bar{flex:1.1;margin-top:0}
+
+.spark{width:100%;height:78px;display:block;margin-top:14px}
+.spark polyline{animation:drawIn 1.1s var(--ease) both}
+.spark circle{animation:popIn .3s var(--spring) both}
+.spark rect.mb{transform-origin:bottom;animation:riseUp .6s var(--ease) both}
+
+.hitos{list-style:none;padding:0;margin:13px 0 0}
+.hitos li{
+  display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:14.6px;line-height:1.5;
+  border-bottom:1px dashed var(--line);animation:slideIn .38s var(--ease) both;
+}
+.hitos li:last-child{border-bottom:none}
+.hitos li .em{font-size:16px;line-height:1.45;flex:none}
+.hitos li b{font-weight:700;font-family:var(--display);letter-spacing:-.02em}
+.hitos li:nth-child(2){animation-delay:.04s}.hitos li:nth-child(3){animation-delay:.08s}
+.hitos li:nth-child(4){animation-delay:.12s}.hitos li:nth-child(5){animation-delay:.16s}
+.hitos li:nth-child(6){animation-delay:.2s}.hitos li:nth-child(n+7){animation-delay:.24s}
+.empty{font-size:14px;color:var(--ink-faint);font-style:italic;padding:8px 0}
+
+.mon-pick{display:flex;gap:6px;overflow-x:auto;padding:5px 0 9px;scroll-snap-type:x proximity;scrollbar-width:none}
+.mon-pick::-webkit-scrollbar{display:none}
+.mon-pick button{
+  scroll-snap-align:start;flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 15px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);background:var(--surface);
+  transition:transform .26s var(--spring),background .22s,border-color .22s,color .22s;
+}
+.mon-pick button:active{transform:scale(.92)}
+.mon-pick button[aria-pressed="true"]{background:var(--deep);color:#F4EEE2;border-color:var(--deep)}
+
+.yearcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin-top:15px}
+.ycard{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:13px;
+  animation:popIn .36s var(--ease) both;transition:transform .25s var(--ease),border-color .25s;
+}
+.ycard:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.ycard .m{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.ycard .big{font-family:var(--display);font-size:21px;font-weight:900;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
+.ycard .sm{font-size:12px;color:var(--ink-faint);margin-top:1px}
+.ycard.void{opacity:.48}
+
+.saved{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s var(--ease)}
+.saved.on{opacity:1;transform:none}
+
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:14px 0 0;font-style:italic;font-size:15px;color:var(--ink-soft);line-height:1.5}
+.divider{height:1px;background:var(--line);margin:22px 0 0}
+.section-title{margin-top:32px}
+.section-title h2{font-size:clamp(24px,6.6vw,30px);font-weight:900;letter-spacing:-.05em;line-height:1.05}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.danger{color:var(--accent)}
+[hidden]{display:none !important}
+
+/* ---------- calendario ---------- */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:13px}
+.cal .dowh{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);text-align:center;padding-bottom:3px}
+.cal button{
+  aspect-ratio:1;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-family:var(--display);font-size:13.5px;font-weight:700;letter-spacing:-.03em;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;padding:0;
+  transition:transform .26s var(--spring),background .22s,border-color .22s,color .22s;
+  animation:popIn .3s var(--ease) both;
+}
+.cal button:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.cal button:active{transform:scale(.9)}
+.cal button.blank{visibility:hidden;pointer-events:none;animation:none}
+.cal button.hoy{border-color:var(--accent);color:var(--accent);font-weight:900}
+.cal button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#F4EEE2}
+.cal .dots{display:flex;gap:2.5px;height:5px;align-items:center}
+.cal .dots i{width:5px;height:5px;border-radius:999px;display:block}
+.dot-cita{background:var(--accent)}
+.dot-evento{background:var(--deep)}
+.dot-cumple{background:var(--amarillo)}
+:root[data-theme="dark"] .cal button[aria-pressed="true"] .dot-evento{background:var(--ink)}
+.cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:var(--ink-faint)}
+.cal-legend span{display:flex;align-items:center;gap:5px}
+.cal-legend i{width:7px;height:7px;border-radius:999px;display:block}
+.ev-list{margin-top:14px}
+.ev{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);animation:slideIn .34s var(--ease) both}
+.ev:last-child{border-bottom:none}
+.ev .em{font-size:16px;line-height:1.4;flex:none}
+.ev .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14.5px}
+.ev .kind{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);display:block}
+.ev .when{font-family:var(--mono);font-size:11px;color:var(--ink-faint);white-space:nowrap}
+.ev-strip{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px}
+.ev-pill{
+  display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-size:13px;background:var(--surface);box-shadow:var(--shadow);
+  animation:popIn .4s var(--spring) both;
+}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink-soft);background:var(--surface-2);
+  transition:transform .26s var(--spring),background .22s,border-color .22s,color .22s;
+}
+.seg button:active{transform:scale(.92)}
+.seg button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#F4EEE2}
+.chkline{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:13.5px;color:var(--ink-soft);cursor:pointer}
+
+/* ---------- gastos ---------- */
+.gasto{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);animation:slideIn .32s var(--ease) both}
+.gasto:last-of-type{border-bottom:none}
+.gasto .em{font-size:17px;flex:none}
+.gasto .gc{flex:1;min-width:0}
+.gasto .gq{font-family:var(--display);font-weight:800;font-size:14.5px;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gasto .gk{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);display:block}
+.gtotal{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;padding-top:13px;border-top:1.5px solid var(--line-strong)}
+.gtotal .lb{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)}
+.gtotal .vl{font-family:var(--display);font-size:25px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.gform{display:grid;grid-template-columns:1fr 116px;gap:9px;margin-top:15px}
+.gform .wide{grid-column:1 / -1}
+@media (max-width:380px){.gform{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+  .q-card::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Mi agenda <b id="brandYear">2027</b> · <b id="brandDay">día 1 de 365</b></div>
+    <button class="theme-btn" id="themeBtn" type="button">Modo</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ MI DÍA ============ -->
+<section id="view-dia">
+  <div class="dayhead">
+    <div class="daynav">
+      <button class="arrow" id="prevDay" type="button" aria-label="Día anterior">‹</button>
+      <div class="daytitle">
+        <div class="dow" id="dDow">viernes</div>
+        <h1 class="dnum" id="dNum">1 de <em>enero</em></h1>
+        <div class="dmeta" id="dMeta">2027</div>
+      </div>
+      <button class="arrow" id="nextDay" type="button" aria-label="Día siguiente">›</button>
+    </div>
+    <div class="datepick">
+      <input type="date" id="datePick" aria-label="Elegir fecha">
+      <div class="ringwrap" title="Cuánto del día completaste">
+        <svg class="ring" viewBox="0 0 42 42" aria-hidden="true">
+          <circle class="bgc" cx="21" cy="21" r="18"></circle>
+          <circle class="fgc" id="ringFg" cx="21" cy="21" r="18" stroke-dasharray="113" stroke-dashoffset="113"></circle>
+        </svg>
+        <span id="ringPct">0%</span>
+      </div>
+    </div>
+    <div class="ev-strip" id="dEvents"></div>
+  </div>
+
+  <div class="q-card">
+    <p class="eyebrow">🪞 Pregunta del día · autoconocimiento</p>
+    <div class="q-text" id="qText"></div>
+    <label class="fld" style="margin-top:0">
+      <span class="fld-label" style="margin-top:14px">Tu respuesta</span>
+      <textarea id="qAnswer" placeholder="Escribí lo que aparezca, sin editarte."></textarea>
+    </label>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">💭 Cómo estuviste</p>
+    <h2>Ánimo y energía</h2>
+    <label class="fld">
+      <span class="fld-label">Ánimo</span>
+      <div class="scale" id="scMood" role="group" aria-label="Ánimo del 1 al 5"></div>
+      <div class="scale-legend"><span>bajo</span><span>muy bueno</span></div>
+    </label>
+    <label class="fld">
+      <span class="fld-label">Energía</span>
+      <div class="scale warm" id="scEnergy" role="group" aria-label="Energía del 1 al 5"></div>
+      <div class="scale-legend"><span>en reserva</span><span>a pleno</span></div>
+    </label>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🏃‍♀️ Cuerpo en movimiento</p>
+    <h2>Movimiento</h2>
+    <label class="fld">
+      <span class="fld-label">Qué hiciste</span>
+      <div class="chips" id="chMove"></div>
+    </label>
+    <div class="row2" style="margin-top:14px">
+      <label>
+        <span class="fld-label">Minutos</span>
+        <div class="stepper" data-step="mins">
+          <button type="button" data-d="-10" aria-label="Restar 10 minutos">−</button>
+          <span class="val" id="vMins">0<small>min</small></span>
+          <button type="button" data-d="10" aria-label="Sumar 10 minutos">+</button>
+        </div>
+      </label>
+      <label>
+        <span class="fld-label">Esfuerzo percibido</span>
+        <div class="stepper" data-step="rpe">
+          <button type="button" data-d="-1" aria-label="Bajar esfuerzo">−</button>
+          <span class="val" id="vRpe">–<small>/10</small></span>
+          <button type="button" data-d="1" aria-label="Subir esfuerzo">+</button>
+        </div>
+      </label>
+    </div>
+    <p class="hint">El esfuerzo percibido (RPE) es cuánto te costó a vos, no cuánto midió el reloj. 1 es caminar charlando, 10 es no poder decir una palabra.</p>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🌙 Los cimientos</p>
+    <h2>Sueño, agua y comida</h2>
+    <div class="row2" style="margin-top:12px">
+      <label>
+        <span class="fld-label">Horas de sueño</span>
+        <div class="stepper" data-step="sleep">
+          <button type="button" data-d="-0.5" aria-label="Restar media hora">−</button>
+          <span class="val" id="vSleep">–<small>h</small></span>
+          <button type="button" data-d="0.5" aria-label="Sumar media hora">+</button>
+        </div>
+      </label>
+      <label>
+        <span class="fld-label">Vasos de agua</span>
+        <div class="stepper" data-step="water">
+          <button type="button" data-d="-1" aria-label="Restar un vaso">−</button>
+          <span class="val" id="vWater">0</span>
+          <button type="button" data-d="1" aria-label="Sumar un vaso">+</button>
+        </div>
+      </label>
+      <div class="drops wide" id="wDrops" aria-hidden="true" style="grid-column:1 / -1"></div>
+    </div>
+    <label class="fld">
+      <span class="fld-label">Cómo comiste hoy</span>
+      <input type="text" id="fFood" placeholder="Una línea: qué sostuvo tu día, qué comiste en automático.">
+    </label>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">💸 En qué se fue</p>
+    <h2>Gastos del día</h2>
+    <div id="gList"></div>
+    <div class="gform">
+      <input type="text" id="gDesc" placeholder="En qué gastaste" maxlength="60">
+      <input type="text" id="gAmt" inputmode="decimal" placeholder="Monto" aria-label="Monto">
+      <div class="wide"><span class="fld-label">Categoría</span><div class="seg" id="gCat"></div></div>
+      <div class="wide"><button class="btn" id="gAdd" type="button" style="width:100%">Sumar gasto</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🎯 Tres, no diez</p>
+    <h2>Prioridades del día</h2>
+    <div id="taskList"></div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🌱 Tus hábitos de hoy</p>
+    <h2 id="habTitle">Hábitos</h2>
+    <div id="habToday"></div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🖊️ Escribí libre</p>
+    <h2>Querido diario</h2>
+    <textarea id="fDiary" style="min-height:130px;margin-top:12px" placeholder="Lo que no entra en ninguna casilla."></textarea>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px"><span class="saved" id="savedFlag">Guardado</span></div>
+  </div>
+</section>
+
+<!-- ============ HÁBITOS ============ -->
+<section id="view-habitos" hidden>
+  <div class="section-title"><p class="eyebrow">🌱 Lo que se repite, te construye</p><h2>Mis hábitos del año</h2></div>
+  <div class="card">
+    <h3>✏️ En qué querés trabajar este año</h3>
+    <p class="hint">Escribilos con tus palabras. Pocos y concretos funcionan mejor que muchos y vagos: "caminar 30 min" gana a "hacer ejercicio".</p>
+    <div id="habEditList" style="margin-top:14px"></div>
+    <div class="add-row">
+      <input type="text" id="habNew" placeholder="Ej.: meditar 10 minutos" maxlength="60">
+      <button class="btn" id="habAdd" type="button">Agregar</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>👀 Tu mes, de un vistazo</h3>
+    <div class="mon-pick" id="habMonPick"></div>
+    <div class="grid-hab" id="habGrid"></div>
+    <p class="hint">Cada cuadradito es un día. El borde coral es hoy. Tocá cualquier día en «Mi día» para marcarlo.</p>
+  </div>
+  <div class="card">
+    <h3>Cumplimiento del mes</h3>
+    <div id="habBars"></div>
+  </div>
+</section>
+
+<!-- ============ MI MES ============ -->
+<section id="view-mes" hidden>
+  <div class="section-title"><p class="eyebrow">🗓️ Cierre mensual</p><h2 id="mesTitle">Mi mes</h2></div>
+  <div class="mon-pick" id="mesMonPick"></div>
+
+  <div class="card">
+    <h3 id="calTitle">Calendario</h3>
+    <p class="hint">Tocá un día para anotar una cita, un evento o un cumpleaños.</p>
+    <div class="cal" id="calGrid"></div>
+    <div class="cal-legend">
+      <span><i class="dot-cita"></i>📌 Cita</span>
+      <span><i class="dot-evento"></i>⭐ Evento</span>
+      <span><i class="dot-cumple"></i>🎂 Cumpleaños</span>
+    </div>
+    <div id="calDay" hidden>
+      <div class="divider"></div>
+      <h3 id="calDayTitle" style="margin-top:16px">—</h3>
+      <div class="ev-list" id="calDayList"></div>
+      <div class="gform" style="grid-template-columns:1fr">
+        <input type="text" id="evText" placeholder="Ej.: Cumple de mamá · Turno con la kinesióloga" maxlength="70">
+        <div><span class="fld-label">Qué es</span><div class="seg" id="evKind"></div></div>
+        <label class="chkline"><input type="checkbox" id="evYearly" style="width:auto;accent-color:var(--accent)"> Se repite todos los años</label>
+        <button class="btn" id="evAdd" type="button">Agregar al calendario</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📌 Lo que viene este mes</h3>
+    <div class="ev-list" id="mesAgenda"></div>
+  </div>
+
+  <div class="card">
+    <h3>💸 Gastos del mes</h3>
+    <div class="tiles" id="gTiles"></div>
+    <div id="gBars" style="margin-top:6px"></div>
+    <p class="hint" id="gNota"></p>
+  </div>
+
+  <div class="card">
+    <h3>📊 Los números del mes</h3>
+    <div class="tiles" id="mesTiles"></div>
+    <svg class="spark" id="mesSpark" viewBox="0 0 320 74" preserveAspectRatio="none" role="img" aria-label="Ánimo día a día del mes"></svg>
+    <p class="hint" id="mesSparkCap">Ánimo día a día.</p>
+  </div>
+
+  <div class="card">
+    <h3>🏆 Hitos del mes</h3>
+    <p class="hint">Esto sale solo de lo que registraste.</p>
+    <ul class="hitos" id="mesHitos"></ul>
+  </div>
+
+  <div class="card">
+    <h3>🌱 Cumplimiento de hábitos</h3>
+    <div id="mesHab"></div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🪞 Tu lectura del mes</p>
+    <h3>🤍 Lo que los números no dicen</h3>
+    <label class="fld"><span class="fld-label">Los hitos que yo elijo nombrar</span>
+      <textarea id="mWins" placeholder="Qué pasó este mes que quiero recordar dentro de diez años."></textarea></label>
+    <label class="fld"><span class="fld-label">Qué aprendí sobre mí</span>
+      <textarea id="mLearn" placeholder="Algo que antes de este mes no sabía o no me animaba a admitir."></textarea></label>
+    <label class="fld"><span class="fld-label">Qué me costó y por qué</span>
+      <textarea id="mHard" placeholder="Sin juicio: el dato sirve más que la culpa."></textarea></label>
+    <label class="fld"><span class="fld-label">Una sola cosa que cambio el mes que viene</span>
+      <textarea id="mNext" placeholder="Una. La más chica que realmente vayas a sostener." style="min-height:70px"></textarea></label>
+  </div>
+</section>
+
+<!-- ============ MI AÑO ============ -->
+<section id="view-ano" hidden>
+  <div class="section-title"><p class="eyebrow">✨ Cierre de año</p><h2 id="anoTitle">Mi 2027, entero</h2></div>
+
+  <div class="card">
+    <h3>📊 El año en números</h3>
+    <div class="tiles" id="anoTiles"></div>
+    <svg class="spark" id="anoSpark" viewBox="0 0 320 74" preserveAspectRatio="none" role="img" aria-label="Ánimo promedio mes a mes"></svg>
+    <p class="hint">Ánimo promedio, mes a mes.</p>
+  </div>
+
+  <div class="card">
+    <h3>🗓️ Mes a mes</h3>
+    <div class="yearcards" id="anoCards"></div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Lo que el año dejó ver</h3>
+    <ul class="hitos" id="anoHitos"></ul>
+  </div>
+
+  <div class="card">
+    <h3>💸 Gastos del año</h3>
+    <div class="tiles" id="gAnoTiles"></div>
+    <div id="gAnoBars" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌱 Tus hábitos, todo el año</h3>
+    <div id="anoHab"></div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">🕯️ Reflexión final</p>
+    <h3>🕯️ Cierre de año</h3>
+    <p class="hint">Estas nueve preguntas se responden mejor despacio. No hace falta terminarlas hoy: quedan guardadas.</p>
+    <div id="anoForm"></div>
+  </div>
+
+  <div class="card">
+    <h3>💌 Tu carta al año que viene</h3>
+    <textarea id="yLetter" style="min-height:190px" placeholder="Escribile a la persona que vas a ser el 31 de diciembre del año que viene. Contale qué cerraste, qué dejaste ir y qué le pedís."></textarea>
+  </div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section id="view-ajustes" hidden>
+  <div class="section-title"><p class="eyebrow">⚙️ Ajustes</p><h2>Tu agenda</h2></div>
+
+  <div class="card">
+    <h3>👤 Tu nombre</h3>
+    <input type="text" id="sName" placeholder="Cómo querés que te llame" style="margin-top:10px" maxlength="40">
+  </div>
+
+  <div class="card">
+    <h3>🗓️ Año de la agenda</h3>
+    <select id="sYear" style="margin-top:10px"></select>
+    <p class="hint">Cambiar el año no borra nada: cada año guarda sus propios registros.</p>
+  </div>
+
+  <div class="card">
+    <h3>💵 Moneda</h3>
+    <p class="hint">El símbolo que querés ver delante de tus gastos.</p>
+    <input type="text" id="sCurr" placeholder="$" maxlength="4" style="margin-top:10px;max-width:120px">
+  </div>
+
+  <div class="card">
+    <h3>🔒 Dónde viven tus datos</h3>
+    <p class="hint">Todo lo que escribís queda guardado solo en este navegador, en este dispositivo. No viaja a ningún servidor y nadie más lo ve. Por eso el respaldo importa: si limpiás el navegador o cambiás de teléfono, sin respaldo se pierde.</p>
+    <div class="btn-row">
+      <button class="btn" id="btnExport" type="button">Copiar respaldo</button>
+      <button class="btn ghost" id="btnImportOpen" type="button">Restaurar respaldo</button>
+    </div>
+    <div id="expBox" hidden style="margin-top:14px">
+      <span class="fld-label">Tu respaldo — copialo y guardalo donde quieras</span>
+      <textarea id="expText" readonly style="min-height:120px;font-family:var(--mono);font-size:11.5px"></textarea>
+    </div>
+    <div id="impBox" hidden style="margin-top:14px">
+      <span class="fld-label">Pegá acá un respaldo y confirmá</span>
+      <textarea id="impText" style="min-height:120px;font-family:var(--mono);font-size:11.5px" placeholder='{"v":1,...}'></textarea>
+      <div class="btn-row">
+        <button class="btn coral" id="btnImportDo" type="button">Restaurar y reemplazar todo</button>
+        <button class="btn ghost" id="btnImportCancel" type="button">Cancelar</button>
+      </div>
+      <p class="hint" id="impMsg"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🧹 Empezar de cero</h3>
+    <p class="hint">Borra todos los registros de <b id="wipeYear">2027</b>. No se puede deshacer, así que copiá el respaldo antes.</p>
+    <div class="btn-row">
+      <button class="btn ghost danger" id="btnWipe" type="button">Borrar el año</button>
+      <button class="btn coral" id="btnWipeYes" type="button" hidden>Sí, borrar todo</button>
+      <button class="btn ghost" id="btnWipeNo" type="button" hidden>Mejor no</button>
+    </div>
+  </div>
+
+  <div class="card flat">
+    <p class="hint" style="margin:0">Una agenda no sirve por lo prolija que queda, sino por lo que te devuelve cuando la releés. Anotá aunque sea mal. Un renglón cuenta.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Secciones">
+  <div class="nav-inner">
+    <button type="button" data-view="dia"><span class="ic" aria-hidden="true">✍️</span>Mi día</button>
+    <button type="button" data-view="habitos"><span class="ic" aria-hidden="true">🌱</span>Hábitos</button>
+    <button type="button" data-view="mes"><span class="ic" aria-hidden="true">🗓️</span>Mi mes</button>
+    <button type="button" data-view="ano"><span class="ic" aria-hidden="true">✨</span>Mi año</button>
+    <button type="button" data-view="ajustes"><span class="ic" aria-hidden="true">⚙️</span>Ajustes</button>
+  </div>
+</nav>
+
+<script>
+/* Deja la agenda guardada en el dispositivo para que abra sin internet. */
+if("serviceWorker" in navigator){
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
