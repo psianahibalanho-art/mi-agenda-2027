@@ -1,6 +1,7 @@
-/* Guarda la agenda en el teléfono para que abra sin internet.
-   Al cambiar la versión, la próxima visita con conexión trae los archivos nuevos. */
-const CACHE = "mi-agenda-v3";
+/* Guarda la agenda en el dispositivo para que abra sin internet.
+   Con conexión siempre busca primero la versión más nueva, así una
+   corrección llega en cuanto se abre la app, sin tener que cerrarla dos veces. */
+const CACHE = "mi-agenda-v4";
 const ARCHIVOS = [
   "./", "./index.html", "./app.js", "./questions.js",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
@@ -23,13 +24,15 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if(req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(req, {ignoreSearch:true}).then(hit => {
-      // primero lo guardado, así abre al instante y sin conexión
-      const red = fetch(req).then(res => {
-        if(res && res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
+    fetch(req)
+      .then(res => {
+        if(res && res.ok){
+          const copia = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copia)).catch(()=>{});
+        }
         return res;
-      }).catch(() => hit);
-      return hit || red;
-    })
+      })
+      .catch(() => caches.match(req, {ignoreSearch:true})
+        .then(hit => hit || caches.match("./index.html")))
   );
 });

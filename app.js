@@ -163,13 +163,26 @@ function renderDia(){
   escala("scMood", d.mood, v => { d.mood = v; save(); renderDia(); }, EM_MOOD);
   escala("scEnergy", d.energy, v => { d.energy = v; save(); renderDia(); }, EM_ENERGY);
 
-  const cm = $("chMove"); cm.innerHTML = "";
-  TIPOS_MOV.forEach(t => {
-    const b = el("button","chip", (EM_MOV[t] ? EM_MOV[t] + " " : "") + t); b.type = "button";
-    const on = d.move.includes(t);
-    b.setAttribute("aria-pressed", on);
-    b.onclick = () => { d.move = on ? d.move.filter(x=>x!==t) : d.move.concat(t); save(); renderDia(); };
-    cm.appendChild(b);
+  const cm = $("chMove");
+  if(cm.dataset.listo !== "1"){
+    cm.innerHTML = "";
+    TIPOS_MOV.forEach(t => {
+      const b = el("button","chip", (EM_MOV[t] ? EM_MOV[t] + " " : "") + t);
+      b.type = "button"; b.dataset.mov = t;
+      cm.appendChild(b);
+    });
+    cm.addEventListener("click", ev => {
+      const b = ev.target.closest("button[data-mov]");
+      if(!b || !cm.contains(b)) return;
+      ev.preventDefault();
+      const t = b.dataset.mov, dd = dayData(iso(cur), true);
+      dd.move = dd.move.includes(t) ? dd.move.filter(x => x !== t) : dd.move.concat(t);
+      save(); renderDia();
+    });
+    cm.dataset.listo = "1";
+  }
+  cm.querySelectorAll("button[data-mov]").forEach(b => {
+    b.setAttribute("aria-pressed", d.move.includes(b.dataset.mov));
   });
 
   $("vMins").innerHTML = `${d.mins||0}<small>min</small>`;
@@ -189,12 +202,22 @@ function renderDia(){
   $("fDiary").value = d.diary || "";
 
   const tl = $("taskList"); tl.innerHTML = "";
+  if(tl.dataset.listo !== "1"){
+    tl.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-tarea]");
+      if(!b || !tl.contains(b)) return;
+      ev.preventDefault();
+      const dd = dayData(iso(cur), true), i = Number(b.dataset.tarea);
+      dd.tasks[i].done = !dd.tasks[i].done; save(); renderDia();
+    });
+    tl.dataset.listo = "1";
+  }
   d.tasks.forEach((t, i) => {
     const row = el("div","task" + (t.done ? " done" : ""));
     const tk = el("button","tick"); tk.type = "button"; tk.setAttribute("aria-pressed", !!t.done);
     tk.setAttribute("aria-label", `Marcar prioridad ${i+1}`);
     tk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
-    tk.onclick = () => { t.done = !t.done; save(); renderDia(); };
+    tk.dataset.tarea = i;
     const inp = document.createElement("input");
     inp.type = "text"; inp.id = `task-${i}`; inp.value = t.t || "";
     inp.placeholder = ["Lo más importante de hoy","Lo segundo","Lo tercero"][i];
@@ -283,19 +306,44 @@ function addGasto(){
   save(); renderDia(); desc.focus();
 }
 function escala(id, val, cb, ems){
-  const c = $(id); c.innerHTML = "";
-  for(let i=1;i<=5;i++){
-    const b = document.createElement("button"); b.type = "button";
-    b.setAttribute("aria-pressed", val === i);
-    b.setAttribute("aria-label", `${i} de 5`);
-    const e = el("span","em", ems[i-1]); e.setAttribute("aria-hidden","true");
-    b.append(e, el("span","nb", String(i)));
-    b.onclick = () => cb(val === i ? 0 : i);
-    c.appendChild(b);
+  const c = $(id);
+  // Los botones se crean una sola vez. Después solo se actualiza su estado:
+  // así el toque nunca cae sobre un elemento que acaba de ser reemplazado.
+  if(c.dataset.listo !== "1"){
+    c.innerHTML = "";
+    for(let i=1;i<=5;i++){
+      const b = document.createElement("button"); b.type = "button";
+      b.dataset.v = i;
+      b.setAttribute("aria-label", `${i} de 5`);
+      const e = el("span","em", ems[i-1]); e.setAttribute("aria-hidden","true");
+      b.append(e, el("span","nb", String(i)));
+      c.appendChild(b);
+    }
+    c.addEventListener("click", ev => {
+      const b = ev.target.closest("button[data-v]");
+      if(!b || !c.contains(b)) return;
+      ev.preventDefault();
+      c._elegir(Number(b.dataset.v));
+    });
+    c.dataset.listo = "1";
   }
+  c._elegir = v => cb(val === v ? 0 : v);
+  c.querySelectorAll("button[data-v]").forEach(b => {
+    b.setAttribute("aria-pressed", Number(b.dataset.v) === val);
+  });
 }
 function renderHabToday(d){
   const box = $("habToday"); box.innerHTML = "";
+  if(box.dataset.listo !== "1"){
+    box.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-hab]");
+      if(!b || !box.contains(b)) return;
+      ev.preventDefault();
+      const dd = dayData(iso(cur), true), id = b.dataset.hab;
+      dd.habits[id] = !dd.habits[id]; save(); renderDia();
+    });
+    box.dataset.listo = "1";
+  }
   if(!S.habits.length){
     const p = el("p","empty","Todavía no definiste hábitos. Andá a «Hábitos» y escribí los que querés sostener este año.");
     box.appendChild(p);
@@ -309,7 +357,7 @@ function renderHabToday(d){
     tk.setAttribute("aria-pressed", !!d.habits[h.id]);
     tk.setAttribute("aria-label", h.name);
     tk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
-    tk.onclick = () => { d.habits[h.id] = !d.habits[h.id]; save(); renderDia(); };
+    tk.dataset.hab = h.id;
     const nm = el("div","habit-name", h.name);
     const st = el("div","habit-streak");
     const r = rachaTexto(h.id);

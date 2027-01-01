@@ -85,7 +85,7 @@ body{
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:none}
+button{cursor:pointer;background:none;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:8px}
 
 /* ---------- movimiento ---------- */
@@ -866,6 +866,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
   </div>
 
   <div class="card flat">
+    <p class="hint" style="margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase">Versión <span id="sVer">4</span></p>
     <p class="hint" style="margin:0">Una agenda no sirve por lo prolija que queda, sino por lo que te devuelve cuando la releés. Anotá aunque sea mal. Un renglón cuenta.</p>
   </div>
 </section>
@@ -880,7 +881,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
     <section class="w-slide" data-step="0">
       <div class="w-mark" aria-hidden="true">🤍</div>
       <h1 class="w-title">Cinco minutos por día, <em>un año entero</em> de perspectiva.</h1>
-      <p class="w-text">Escribir lo que te pasa no es llevar un registro. Es lo que hace que el año deje de ser una sucesión de días sueltos.</p>
+      <p class="w-text">Escribir lo que te pasa no es solo llevar un registro. Es lo que hace que el año deje de ser una sucesión de días sueltos.</p>
       <ul class="w-list">
         <li><span class="em" aria-hidden="true">🧠</span><span class="tx"><b>Te ordena la cabeza</b>Lo que das vueltas sin nombrar ocupa lugar. Puesto en palabras, pesa menos.</span></li>
         <li><span class="em" aria-hidden="true">🔍</span><span class="tx"><b>Te muestra patrones</b>Un día no dice nada. Treinta seguidos te muestran qué te sube el ánimo, qué te lo baja y de qué depende tu energía.</span></li>
@@ -940,9 +941,21 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
 </nav>
 
 <script>
-/* Deja la agenda guardada en el dispositivo para que abra sin internet. */
+/* Deja la agenda guardada en el dispositivo para que abra sin internet,
+   y la actualiza sola cuando hay una versión nueva. */
 if("serviceWorker" in navigator){
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  var yaTenia = !!navigator.serviceWorker.controller, recargando = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!yaTenia || recargando) return;
+    recargando = true;
+    location.reload();
+  });
+  addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      reg.update();
+      setInterval(function(){ reg.update(); }, 60 * 60 * 1000);
+    }).catch(function(){});
+  });
 }
 </script>
 <script src="questions.js"></script>
