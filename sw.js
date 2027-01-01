@@ -1,6 +1,6 @@
 /* Guarda la agenda en el teléfono para que abra sin internet.
    Al cambiar la versión, la próxima visita con conexión trae los archivos nuevos. */
-const CACHE = "mi-agenda-v2";
+const CACHE = "mi-agenda-v3";
 const ARCHIVOS = [
   "./", "./index.html", "./app.js", "./questions.js",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",

@@ -224,7 +224,7 @@ h2,h3{font-weight:800;letter-spacing:-.035em}
 .q-card label,.q-card textarea{position:relative;z-index:1}
 
 /* ---------- controles ---------- */
-label.fld{display:block;margin-top:15px}
+.fld{display:block;margin-top:15px}
 .fld-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:7px}
 input[type=text],input[type=number],textarea,select{
   width:100%;background:var(--surface-2);border:1px solid var(--line);
@@ -566,42 +566,42 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
   <div class="card">
     <p class="eyebrow">💭 Cómo estuviste</p>
     <h2>Ánimo y energía</h2>
-    <label class="fld">
-      <span class="fld-label">Ánimo</span>
-      <div class="scale" id="scMood" role="group" aria-label="Ánimo del 1 al 5"></div>
+    <div class="fld">
+      <span class="fld-label" id="lbMood">Ánimo</span>
+      <div class="scale" id="scMood" role="group" aria-labelledby="lbMood"></div>
       <div class="scale-legend"><span>bajo</span><span>muy bueno</span></div>
-    </label>
-    <label class="fld">
-      <span class="fld-label">Energía</span>
-      <div class="scale warm" id="scEnergy" role="group" aria-label="Energía del 1 al 5"></div>
+    </div>
+    <div class="fld">
+      <span class="fld-label" id="lbEnergy">Energía</span>
+      <div class="scale warm" id="scEnergy" role="group" aria-labelledby="lbEnergy"></div>
       <div class="scale-legend"><span>en reserva</span><span>a pleno</span></div>
-    </label>
+    </div>
   </div>
 
   <div class="card">
     <p class="eyebrow">🏃‍♀️ Cuerpo en movimiento</p>
     <h2>Movimiento</h2>
-    <label class="fld">
-      <span class="fld-label">Qué hiciste</span>
-      <div class="chips" id="chMove"></div>
-    </label>
+    <div class="fld">
+      <span class="fld-label" id="lbMove">Qué hiciste</span>
+      <div class="chips" id="chMove" role="group" aria-labelledby="lbMove"></div>
+    </div>
     <div class="row2" style="margin-top:14px">
-      <label>
+      <div>
         <span class="fld-label">Minutos</span>
         <div class="stepper" data-step="mins">
-          <button type="button" data-d="-10" aria-label="Restar 10 minutos">−</button>
+          <button type="button" data-d="-5" aria-label="Restar 5 minutos">−</button>
           <span class="val" id="vMins">0<small>min</small></span>
-          <button type="button" data-d="10" aria-label="Sumar 10 minutos">+</button>
+          <button type="button" data-d="5" aria-label="Sumar 5 minutos">+</button>
         </div>
-      </label>
-      <label>
+      </div>
+      <div>
         <span class="fld-label">Esfuerzo percibido</span>
         <div class="stepper" data-step="rpe">
           <button type="button" data-d="-1" aria-label="Bajar esfuerzo">−</button>
           <span class="val" id="vRpe">–<small>/10</small></span>
           <button type="button" data-d="1" aria-label="Subir esfuerzo">+</button>
         </div>
-      </label>
+      </div>
     </div>
     <p class="hint">El esfuerzo percibido (RPE) es cuánto te costó a vos, no cuánto midió el reloj. 1 es caminar charlando, 10 es no poder decir una palabra.</p>
   </div>
@@ -610,22 +610,22 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
     <p class="eyebrow">🌙 Los cimientos</p>
     <h2>Sueño, agua y comida</h2>
     <div class="row2" style="margin-top:12px">
-      <label>
+      <div>
         <span class="fld-label">Horas de sueño</span>
         <div class="stepper" data-step="sleep">
           <button type="button" data-d="-0.5" aria-label="Restar media hora">−</button>
           <span class="val" id="vSleep">–<small>h</small></span>
           <button type="button" data-d="0.5" aria-label="Sumar media hora">+</button>
         </div>
-      </label>
-      <label>
+      </div>
+      <div>
         <span class="fld-label">Vasos de agua</span>
         <div class="stepper" data-step="water">
           <button type="button" data-d="-1" aria-label="Restar un vaso">−</button>
           <span class="val" id="vWater">0</span>
           <button type="button" data-d="1" aria-label="Sumar un vaso">+</button>
         </div>
-      </label>
+      </div>
       <div class="drops wide" id="wDrops" aria-hidden="true" style="grid-column:1 / -1"></div>
     </div>
     <label class="fld">
@@ -879,13 +879,18 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
 
     <section class="w-slide" data-step="0">
       <div class="w-mark" aria-hidden="true">🤍</div>
-      <h1 class="w-title">Esta agenda se escribe en <em>un minuto</em>.</h1>
-      <p class="w-text">No es para que quede linda. Es para que dentro de un año puedas releerla y ver, con tus propias palabras, quién fuiste.</p>
-      <p class="w-text">Cada día trae una pregunta distinta. Son 366, y ninguna se repite.</p>
-      <label class="fld w-name">
+      <h1 class="w-title">Cinco minutos por día, <em>un año entero</em> de perspectiva.</h1>
+      <p class="w-text">Escribir lo que te pasa no es llevar un registro. Es lo que hace que el año deje de ser una sucesión de días sueltos.</p>
+      <ul class="w-list">
+        <li><span class="em" aria-hidden="true">🧠</span><span class="tx"><b>Te ordena la cabeza</b>Lo que das vueltas sin nombrar ocupa lugar. Puesto en palabras, pesa menos.</span></li>
+        <li><span class="em" aria-hidden="true">🔍</span><span class="tx"><b>Te muestra patrones</b>Un día no dice nada. Treinta seguidos te muestran qué te sube el ánimo, qué te lo baja y de qué depende tu energía.</span></li>
+        <li><span class="em" aria-hidden="true">🎯</span><span class="tx"><b>Te aclara las decisiones</b>Cuando ves escrito en qué se te va el tiempo, la energía y la plata, elegir deja de ser una corazonada.</span></li>
+        <li><span class="em" aria-hidden="true">🕯️</span><span class="tx"><b>Te deja algo para volver a leer</b>En diciembre vas a poder leer quién eras en marzo. Eso no se recuerda: se relee.</span></li>
+      </ul>
+      <div class="fld w-name">
         <span class="fld-label">¿Cómo te llamás? (opcional)</span>
         <input type="text" id="wName" placeholder="Tu nombre" maxlength="40" autocomplete="given-name">
-      </label>
+      </div>
       <div class="w-actions">
         <button class="btn coral" type="button" data-w="next">Empezar</button>
       </div>
@@ -893,7 +898,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
 
     <section class="w-slide" data-step="1" hidden>
       <div class="w-mark" aria-hidden="true">🗓️</div>
-      <h1 class="w-title">Qué vas a encontrar.</h1>
+      <h1 class="w-title">Qué vas a encontrar <em>adentro</em>.</h1>
+      <p class="w-text">Cinco apartados. Los de abajo se arman solos con lo que vas escribiendo.</p>
       <ul class="w-list">
         <li><span class="em" aria-hidden="true">✍️</span><span class="tx"><b>Mi día</b>Ánimo, energía, movimiento, sueño, agua, gastos, tres prioridades y un diario libre.</span></li>
         <li><span class="em" aria-hidden="true">🌱</span><span class="tx"><b>Hábitos</b>Los escribís vos, con tus palabras. Los tildás cada día y ves tu racha.</span></li>
