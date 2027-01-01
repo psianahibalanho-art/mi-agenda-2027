@@ -1,7 +1,7 @@
 # Mi agenda 2027
 
 Una agenda digital para escribir el día en un minuto: ánimo, energía, movimiento,
-sueño, hidratación, gastos, tres prioridades y un diario libre, con una pregunta
+sueño, hidratación, gastos, las tareas del día y un diario libre, con una pregunta
 de autoconocimiento distinta para cada fecha del año.
 
 Incluye tracker de hábitos que cada persona define, calendario mensual para citas,

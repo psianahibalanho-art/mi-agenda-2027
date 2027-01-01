@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mi agenda 2027</title>
-<meta name="claude:search" content="Agenda digital personal para el año 2027. Cada día se registra ánimo, energía, movimiento, sueño, hidratación, alimentación, gastos, tres prioridades y un diario libre, junto con una pregunta de autoconocimiento distinta para cada fecha y un tracker de hábitos que cada persona define. Cada mes abre con un calendario para citas, eventos y cumpleaños, y cierra con un resumen automático de hitos; el año termina con una reflexión de cierre. Estética cálida en crema, verde profundo, coral y amarillo.">
+<meta name="claude:search" content="Agenda digital personal para el año 2027. Cada día se registra ánimo, energía, movimiento, sueño, hidratación, alimentación, gastos, las tareas del día y un diario libre, junto con una pregunta de autoconocimiento distinta para cada fecha y un tracker de hábitos que cada persona define. Cada mes abre con un calendario para citas, eventos y cumpleaños, y cierra con un resumen automático de hitos; el año termina con una reflexión de cierre. Estética cálida en crema, verde profundo, coral y amarillo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -294,6 +294,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
 .task input{flex:1;background:transparent;border:none;border-radius:0;padding:2px 0}
 .task input:focus{box-shadow:none;border-bottom:1px solid var(--accent)}
 .task.done input{text-decoration:line-through;color:var(--ink-faint)}
+.task .habit-del{flex:none}
 
 /* ---------- hábitos ---------- */
 .habit-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line);animation:slideIn .3s var(--ease) both}
@@ -647,9 +648,13 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
   </div>
 
   <div class="card">
-    <p class="eyebrow">🎯 Tres, no diez</p>
-    <h2>Prioridades del día</h2>
+    <p class="eyebrow">🎯 Lo que hay que hacer</p>
+    <h2>Tareas del día</h2>
     <div id="taskList"></div>
+    <div class="add-row">
+      <input type="text" id="taskNew" placeholder="Agregar una tarea" maxlength="120">
+      <button class="btn" id="taskAdd" type="button">Agregar</button>
+    </div>
   </div>
 
   <div class="card">
@@ -866,7 +871,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
   </div>
 
   <div class="card flat">
-    <p class="hint" style="margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase">Versión <span id="sVer">4</span></p>
+    <p class="hint" style="margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase">Versión <span id="sVer">5</span></p>
     <p class="hint" style="margin:0">Una agenda no sirve por lo prolija que queda, sino por lo que te devuelve cuando la releés. Anotá aunque sea mal. Un renglón cuenta.</p>
   </div>
 </section>
@@ -902,7 +907,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
       <h1 class="w-title">Qué vas a encontrar <em>adentro</em>.</h1>
       <p class="w-text">Cinco apartados. Los de abajo se arman solos con lo que vas escribiendo.</p>
       <ul class="w-list">
-        <li><span class="em" aria-hidden="true">✍️</span><span class="tx"><b>Mi día</b>Ánimo, energía, movimiento, sueño, agua, gastos, tres prioridades y un diario libre.</span></li>
+        <li><span class="em" aria-hidden="true">✍️</span><span class="tx"><b>Mi día</b>Ánimo, energía, movimiento, sueño, agua, gastos, tus tareas y un diario libre.</span></li>
         <li><span class="em" aria-hidden="true">🌱</span><span class="tx"><b>Hábitos</b>Los escribís vos, con tus palabras. Los tildás cada día y ves tu racha.</span></li>
         <li><span class="em" aria-hidden="true">📌</span><span class="tx"><b>Calendario</b>Citas, eventos y cumpleaños. Los cumpleaños se repiten solos cada año.</span></li>
         <li><span class="em" aria-hidden="true">🏆</span><span class="tx"><b>Cierre de mes</b>Un resumen de tus hitos que se arma solo con lo que anotaste.</span></li>

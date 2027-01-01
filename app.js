@@ -35,6 +35,18 @@ try{
   if(raw){ const p = JSON.parse(raw); if(p && typeof p === "object"){ S = Object.assign(plantilla(), p); S.events ||= []; S.curr ||= "$"; } }
 }catch(e){ /* navegador sin almacenamiento: la agenda funciona igual, sin guardar */ }
 
+// Hasta la versión 4 cada día nacía con tres tareas vacías. Se limpian una vez.
+if(!S.mig_tareas){
+  try{
+    Object.values(S.years || {}).forEach(Y => {
+      Object.values((Y && Y.days) || {}).forEach(d => {
+        if(Array.isArray(d.tasks)) d.tasks = d.tasks.filter(t => t && ((t.t||"").trim() || t.done));
+      });
+    });
+  }catch(e){}
+  S.mig_tareas = 1;
+}
+
 let saveTimer = null;
 function save(){
   clearTimeout(saveTimer);
@@ -63,13 +75,11 @@ function dayData(iso, create){
   const Y = yearData(iso.slice(0,4));
   if(!Y.days[iso]){
     if(!create) return null;
-    Y.days[iso] = { mood:0, energy:0, move:[], mins:0, rpe:0, sleep:0, water:0, food:"", gastos:[], tasks:[{t:"",done:false},{t:"",done:false},{t:"",done:false}], diary:"", answer:"", habits:{} };
+    Y.days[iso] = { mood:0, energy:0, move:[], mins:0, rpe:0, sleep:0, water:0, food:"", gastos:[], tasks:[], diary:"", answer:"", habits:{} };
   }
   const d = Y.days[iso];
   d.move ||= []; d.habits ||= {}; d.gastos ||= [];
-  if(!Array.isArray(d.tasks) || d.tasks.length < 3){
-    d.tasks = [0,1,2].map(i => (d.tasks && d.tasks[i]) || {t:"",done:false});
-  }
+  if(!Array.isArray(d.tasks)) d.tasks = [];
   return d;
 }
 
@@ -204,26 +214,49 @@ function renderDia(){
   const tl = $("taskList"); tl.innerHTML = "";
   if(tl.dataset.listo !== "1"){
     tl.addEventListener("click", ev => {
+      const dd = dayData(iso(cur), true);
       const b = ev.target.closest("[data-tarea]");
-      if(!b || !tl.contains(b)) return;
-      ev.preventDefault();
-      const dd = dayData(iso(cur), true), i = Number(b.dataset.tarea);
-      dd.tasks[i].done = !dd.tasks[i].done; save(); renderDia();
+      if(b && tl.contains(b)){
+        ev.preventDefault();
+        const i = Number(b.dataset.tarea);
+        if(dd.tasks[i]){ dd.tasks[i].done = !dd.tasks[i].done; save(); renderDia(); }
+        return;
+      }
+      const x = ev.target.closest("[data-borrar]");
+      if(x && tl.contains(x)){
+        ev.preventDefault();
+        dd.tasks.splice(Number(x.dataset.borrar), 1); save(); renderDia();
+      }
     });
     tl.dataset.listo = "1";
   }
+  if(!d.tasks.length){
+    tl.appendChild(el("p","empty","Sin tareas para hoy. Agregá las que quieras, no hay límite."));
+  }
   d.tasks.forEach((t, i) => {
     const row = el("div","task" + (t.done ? " done" : ""));
+    row.style.animationDelay = Math.min(i*0.03, 0.25) + "s";
     const tk = el("button","tick"); tk.type = "button"; tk.setAttribute("aria-pressed", !!t.done);
-    tk.setAttribute("aria-label", `Marcar prioridad ${i+1}`);
+    tk.setAttribute("aria-label", `Marcar «${t.t || "tarea"}» como hecha`);
     tk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
     tk.dataset.tarea = i;
     const inp = document.createElement("input");
     inp.type = "text"; inp.id = `task-${i}`; inp.value = t.t || "";
-    inp.placeholder = ["Lo más importante de hoy","Lo segundo","Lo tercero"][i];
+    inp.setAttribute("aria-label", "Tarea");
     inp.oninput = () => { t.t = inp.value; save(); };
-    row.append(tk, inp); tl.appendChild(row);
+    const del = el("button","habit-del","×"); del.type = "button";
+    del.dataset.borrar = i;
+    del.setAttribute("aria-label", `Borrar «${t.t || "tarea"}»`);
+    row.append(tk, inp, del); tl.appendChild(row);
   });
+  const hechas = d.tasks.filter(t => t.done).length;
+  if(d.tasks.length){
+    const pie = el("p","hint", hechas === d.tasks.length
+      ? `✓ Las ${d.tasks.length} hechas.`
+      : `${hechas} de ${d.tasks.length} hechas.`);
+    pie.style.marginTop = "10px";
+    tl.appendChild(pie);
+  }
 
   renderAnillo(d);
   renderEventosDia();
@@ -236,7 +269,7 @@ function renderAnillo(d){
     !!(d.answer||"").trim(), !!d.mood, !!d.energy,
     (d.move||[]).length > 0 || d.mins > 0,
     !!d.sleep, !!d.water, !!(d.food||"").trim(),
-    (d.tasks||[]).some(t=>(t.t||"").trim()),
+    (d.tasks||[]).length > 0,
     !!(d.diary||"").trim(),
     S.habits.length ? S.habits.some(h=>d.habits[h.id]) : true
   ];
@@ -500,7 +533,9 @@ function statsMes(y, m){
   const mins = movDias.reduce((a,x)=>a+x.d.mins,0);
   const pal = regs.reduce((a,x)=>a+palabras(x.d.diary)+palabras(x.d.answer),0);
   const respuestas = regs.filter(x=>(x.d.answer||"").trim()).length;
-  const tareasOk = regs.filter(x=>x.d.tasks.every(t=>t.done && (t.t||"").trim())).length;
+  const tareasOk = regs.filter(x => x.d.tasks.length && x.d.tasks.every(t => t.done)).length;
+  const tareasHechas = regs.reduce((a,x) => a + x.d.tasks.filter(t => t.done).length, 0);
+  const tareasTotal = regs.reduce((a,x) => a + x.d.tasks.length, 0);
   let mejor = null, peor = null;
   regs.forEach(x => {
     if(x.d.mood){
@@ -526,7 +561,7 @@ function statsMes(y, m){
   const diasConGasto = dias.filter(k => totalDia(k) > 0).length;
   return { dias, regs, total:dias.length, n:regs.length, mood:prom(mood), ener:prom(ener),
     sleep:prom(sleep), water:prom(water), mins, movN:movDias.length, pal, respuestas,
-    tareasOk, mejor, peor, racha:best, topMov, moodN:mood.length,
+    tareasOk, tareasHechas, tareasTotal, mejor, peor, racha:best, topMov, moodN:mood.length,
     gasto, nGastos, porCat, diaCaro, diasConGasto };
 }
 
@@ -744,7 +779,7 @@ function hitosMes(s, prev, m){
   else H.push(["🤍", `No registraste movimiento este mes. Si lo hiciste y no lo anotaste, ya sabés dónde está la fuga.`]);
   if(s.sleep) H.push(["🌙", `Dormiste <b>${r1(s.sleep)} horas</b> promedio${s.sleep < 7 ? " — por debajo de las 7 que pide casi cualquier cuerpo adulto" : ""}.`]);
   if(s.water) H.push(["💧", `Tomaste <b>${r1(s.water)} vasos</b> de agua por día en promedio.`]);
-  if(s.tareasOk) H.push(["🎯", `Cerraste las tres prioridades completas en <b>${s.tareasOk} ${s.tareasOk===1?"día":"días"}</b>.`]);
+  if(s.tareasTotal) H.push(["🎯", `Tachaste <b>${s.tareasHechas} de ${s.tareasTotal} tareas</b>${s.tareasOk ? `, y cerraste el día entero en <b>${s.tareasOk} ${s.tareasOk===1?"jornada":"jornadas"}</b>` : ""}.`]);
   if(s.gasto){
     const top = Object.entries(s.porCat).sort((a,b)=>b[1]-a[1])[0];
     H.push(["💸", `Gastaste <b>${plata(s.gasto)}</b> en ${s.nGastos} movimientos${top ? `, sobre todo en <b>${top[0].toLowerCase()}</b> (${Math.round(top[1]/s.gasto*100)}%)` : ""}${prev && prev.gasto ? `. El mes anterior fueron ${plata(prev.gasto)}` : ""}.`]);
@@ -1034,6 +1069,15 @@ $("gAmt").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); addGasto
 $("gDesc").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); $("gAmt").focus(); } };
 $("evAdd").onclick = addEvento;
 $("evText").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); addEvento(); } };
+
+function addTarea(){
+  const inp = $("taskNew"); const t = inp.value.trim();
+  if(!t) return;
+  dayData(iso(cur), true).tasks.push({ t, done:false });
+  inp.value = ""; save(); renderDia(); $("taskNew").focus();
+}
+$("taskAdd").onclick = addTarea;
+$("taskNew").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); addTarea(); } };
 
 $("habAdd").onclick = addHabito;
 $("habNew").onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); addHabito(); } };
