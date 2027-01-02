@@ -513,6 +513,26 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
 .w-skip:hover{color:var(--accent)}
 .w-name{margin-top:20px}
 
+/* ---------- actividades ---------- */
+.act{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px 14px;margin-top:11px;animation:popIn .32s var(--ease) both;
+}
+.act-hd{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.act-hd .em{font-size:19px;flex:none;line-height:1}
+.act-hd b{
+  flex:1;min-width:0;font-family:var(--display);font-weight:800;letter-spacing:-.03em;
+  font-size:16px;overflow-wrap:anywhere;
+}
+.act .stepper{background:var(--surface)}
+.act .fld-label{margin-bottom:5px}
+.act-total{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin-top:13px;padding-top:12px;border-top:1.5px solid var(--line-strong);
+}
+.act-total .lb{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)}
+.act-total .vl{font-family:var(--display);font-size:21px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
   .q-card::after{display:none}
@@ -586,25 +606,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
       <span class="fld-label" id="lbMove">Qué hiciste</span>
       <div class="chips" id="chMove" role="group" aria-labelledby="lbMove"></div>
     </div>
-    <div class="row2" style="margin-top:14px">
-      <div>
-        <span class="fld-label">Minutos</span>
-        <div class="stepper" data-step="mins">
-          <button type="button" data-d="-5" aria-label="Restar 5 minutos">−</button>
-          <span class="val" id="vMins">0<small>min</small></span>
-          <button type="button" data-d="5" aria-label="Sumar 5 minutos">+</button>
-        </div>
-      </div>
-      <div>
-        <span class="fld-label">Esfuerzo percibido</span>
-        <div class="stepper" data-step="rpe">
-          <button type="button" data-d="-1" aria-label="Bajar esfuerzo">−</button>
-          <span class="val" id="vRpe">–<small>/10</small></span>
-          <button type="button" data-d="1" aria-label="Subir esfuerzo">+</button>
-        </div>
-      </div>
-    </div>
-    <p class="hint">El esfuerzo percibido (RPE) es cuánto te costó a vos, no cuánto midió el reloj. 1 es caminar charlando, 10 es no poder decir una palabra.</p>
+    <div id="actList"></div>
+    <p class="hint">Cada actividad lleva sus propios minutos y su propio esfuerzo. El esfuerzo percibido (RPE) es cuánto te costó a vos, no cuánto midió el reloj: 1 es caminar charlando, 10 es no poder decir una palabra.</p>
   </div>
 
   <div class="card">
@@ -735,6 +738,13 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
   </div>
 
   <div class="card">
+    <h3>🏃‍♀️ Movimiento del mes</h3>
+    <div class="tiles" id="movTiles"></div>
+    <div id="movBars" style="margin-top:6px"></div>
+    <p class="hint" id="movNota"></p>
+  </div>
+
+  <div class="card">
     <h3>📊 Los números del mes</h3>
     <div class="tiles" id="mesTiles"></div>
     <svg class="spark" id="mesSpark" viewBox="0 0 320 74" preserveAspectRatio="none" role="img" aria-label="Ánimo día a día del mes"></svg>
@@ -791,6 +801,11 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
     <h3>💸 Gastos del año</h3>
     <div class="tiles" id="gAnoTiles"></div>
     <div id="gAnoBars" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h3>🏃‍♀️ Movimiento del año</h3>
+    <div id="movAnoBars"></div>
   </div>
 
   <div class="card">
@@ -871,7 +886,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:.85}
   </div>
 
   <div class="card flat">
-    <p class="hint" style="margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase">Versión <span id="sVer">5</span></p>
+    <p class="hint" style="margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase">Versión <span id="sVer">6</span></p>
     <p class="hint" style="margin:0">Una agenda no sirve por lo prolija que queda, sino por lo que te devuelve cuando la releés. Anotá aunque sea mal. Un renglón cuenta.</p>
   </div>
 </section>

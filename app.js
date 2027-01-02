@@ -3,13 +3,13 @@ const KEY = "mi-agenda:v1";
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const MES_AB = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-const TIPOS_MOV = ["Caminata","Fuerza","Cardio","Yoga","Pilates","Baile","Deporte","Estiramiento","Descanso"];
+const TIPOS_MOV = ["Caminata","Fuerza","Cardio","Yoga","Pilates","Baile","Deporte","Estiramiento","Descanso","Otro"];
 const CATS = ["Casa","Comida","Salud","Transporte","Trabajo","Placer","Regalos","Otros"];
 const TIPOS_EV = [["cita","Cita"],["evento","Evento"],["cumple","Cumpleaños"]];
 const DOW_AB = ["lu","ma","mi","ju","vi","sá","do"];
 const EM_MOOD   = ["😔","😕","😐","🙂","🤩"];
 const EM_ENERGY = ["🪫","🌗","🔆","⚡","🚀"];
-const EM_MOV = {Caminata:"🚶‍♀️",Fuerza:"🏋️‍♀️",Cardio:"🏃‍♀️",Yoga:"🧘‍♀️",Pilates:"🤸‍♀️",Baile:"💃",Deporte:"⚽",Estiramiento:"🤍",Descanso:"😴"};
+const EM_MOV = {Caminata:"🚶‍♀️",Fuerza:"🏋️‍♀️",Cardio:"🏃‍♀️",Yoga:"🧘‍♀️",Pilates:"🤸‍♀️",Baile:"💃",Deporte:"⚽",Estiramiento:"🤍",Descanso:"😴",Otro:"🧩"};
 const EM_CAT = {Casa:"🏠",Comida:"🍽️",Salud:"💊",Transporte:"🚇",Trabajo:"💻",Placer:"🍸",Regalos:"🎁",Otros:"🧾"};
 const EM_EV = {cita:"📌",evento:"⭐",cumple:"🎂"};
 
@@ -75,10 +75,24 @@ function dayData(iso, create){
   const Y = yearData(iso.slice(0,4));
   if(!Y.days[iso]){
     if(!create) return null;
-    Y.days[iso] = { mood:0, energy:0, move:[], mins:0, rpe:0, sleep:0, water:0, food:"", gastos:[], tasks:[], diary:"", answer:"", habits:{} };
+    Y.days[iso] = { mood:0, energy:0, sleep:0, water:0, food:"", acts:[], gastos:[], tasks:[], diary:"", answer:"", habits:{} };
   }
   const d = Y.days[iso];
-  d.move ||= []; d.habits ||= {}; d.gastos ||= [];
+  d.habits ||= {}; d.gastos ||= [];
+  // Hasta la versión 5 los minutos y el esfuerzo eran uno solo para todo el día.
+  // Se reparten entre las actividades de ese día, conservando el total de minutos.
+  if(!Array.isArray(d.acts)){
+    d.acts = [];
+    const viejas = Array.isArray(d.move) ? d.move : [];
+    const tot = d.mins || 0, rp = d.rpe || 0, n = viejas.length;
+    if(n){
+      const parte = Math.round(tot / n);
+      viejas.forEach((t, i) => d.acts.push({ t, mins: i === 0 ? tot - parte*(n-1) : parte, rpe: rp }));
+    } else if(tot || rp){
+      d.acts.push({ t:"Otro", mins:tot, rpe:rp });
+    }
+    delete d.move; delete d.mins; delete d.rpe;
+  }
   if(!Array.isArray(d.tasks)) d.tasks = [];
   return d;
 }
@@ -150,8 +164,8 @@ function diasDe(y, m){ // m 0-11, devuelve [iso] del mes
 }
 function registrado(d){
   if(!d) return false;
-  return !!(d.mood || d.energy || d.mins || d.sleep || d.water || (d.food||"").trim() ||
-    (d.diary||"").trim() || (d.answer||"").trim() || (d.move||[]).length ||
+  return !!(d.mood || d.energy || (d.acts||[]).length || d.sleep || d.water || (d.food||"").trim() ||
+    (d.diary||"").trim() || (d.answer||"").trim() ||
     (d.tasks||[]).some(t=>(t.t||"").trim()) || (d.gastos||[]).length || Object.values(d.habits||{}).some(Boolean));
 }
 
@@ -186,17 +200,18 @@ function renderDia(){
       if(!b || !cm.contains(b)) return;
       ev.preventDefault();
       const t = b.dataset.mov, dd = dayData(iso(cur), true);
-      dd.move = dd.move.includes(t) ? dd.move.filter(x => x !== t) : dd.move.concat(t);
+      const i = dd.acts.findIndex(a => a.t === t);
+      if(i >= 0) dd.acts.splice(i, 1);
+      else dd.acts.push({ t, mins:0, rpe:0 });
       save(); renderDia();
     });
     cm.dataset.listo = "1";
   }
   cm.querySelectorAll("button[data-mov]").forEach(b => {
-    b.setAttribute("aria-pressed", d.move.includes(b.dataset.mov));
+    b.setAttribute("aria-pressed", d.acts.some(a => a.t === b.dataset.mov));
   });
+  renderActividades(d);
 
-  $("vMins").innerHTML = `${d.mins||0}<small>min</small>`;
-  $("vRpe").innerHTML = `${d.rpe ? d.rpe : "–"}<small>/10</small>`;
   $("vSleep").innerHTML = `${d.sleep ? r1(d.sleep) : "–"}<small>h</small>`;
   $("vWater").textContent = d.water || 0;
 
@@ -264,10 +279,74 @@ function renderDia(){
   renderHabToday(d);
 }
 
+function renderActividades(d){
+  const box = $("actList"); box.innerHTML = "";
+  if(box.dataset.listo !== "1"){
+    box.addEventListener("click", ev => {
+      const dd = dayData(iso(cur), true);
+      const q = ev.target.closest("[data-quitar]");
+      if(q && box.contains(q)){
+        ev.preventDefault();
+        dd.acts.splice(Number(q.dataset.quitar), 1); save(); renderDia(); return;
+      }
+      const b = ev.target.closest("[data-act]");
+      if(!b || !box.contains(b)) return;
+      ev.preventDefault();
+      const a = dd.acts[Number(b.dataset.act)];
+      if(!a) return;
+      const campo = b.dataset.f, paso = Number(b.dataset.d);
+      const tope = campo === "mins" ? 600 : 10;
+      a[campo] = Math.min(tope, Math.max(0, (a[campo] || 0) + paso));
+      save(); renderDia();
+    });
+    box.dataset.listo = "1";
+  }
+  if(!d.acts.length) return;
+  d.acts.forEach((a, i) => {
+    const c = el("div","act");
+    c.style.animationDelay = Math.min(i*0.05, 0.25) + "s";
+    const hd = el("div","act-hd");
+    const em = el("span","em", EM_MOV[a.t] || "🧩"); em.setAttribute("aria-hidden","true");
+    const del = el("button","habit-del","×"); del.type = "button";
+    del.dataset.quitar = i; del.setAttribute("aria-label", `Quitar ${a.t}`);
+    hd.append(em, el("b", null, a.t), del);
+    c.appendChild(hd);
+
+    const row = el("div","row2");
+    row.appendChild(stepAct(i, "mins", "Minutos", a.mins, 5, `${a.mins||0}`, "min"));
+    row.appendChild(stepAct(i, "rpe", "Esfuerzo", a.rpe, 1, a.rpe ? String(a.rpe) : "–", "/10"));
+    c.appendChild(row);
+    box.appendChild(c);
+  });
+  const tot = d.acts.reduce((x,a) => x + (a.mins||0), 0);
+  if(tot){
+    const t = el("div","act-total");
+    t.appendChild(el("span","lb", `Total del día · ${d.acts.length} ${d.acts.length===1?"actividad":"actividades"}`));
+    t.appendChild(el("span","vl", `${tot} min`));
+    box.appendChild(t);
+  }
+}
+function stepAct(i, campo, etiqueta, valor, paso, texto, unidad){
+  const wrap = document.createElement("div");
+  wrap.appendChild(el("span","fld-label", etiqueta));
+  const st = el("div","stepper");
+  const menos = el("button", null, "−"); menos.type = "button";
+  menos.dataset.act = i; menos.dataset.f = campo; menos.dataset.d = -paso;
+  menos.setAttribute("aria-label", `Bajar ${etiqueta.toLowerCase()}`);
+  const val = el("span","val"); val.textContent = texto;
+  const u = document.createElement("small"); u.textContent = unidad; val.appendChild(u);
+  const mas = el("button", null, "+"); mas.type = "button";
+  mas.dataset.act = i; mas.dataset.f = campo; mas.dataset.d = paso;
+  mas.setAttribute("aria-label", `Subir ${etiqueta.toLowerCase()}`);
+  st.append(menos, val, mas);
+  wrap.appendChild(st);
+  return wrap;
+}
+
 function renderAnillo(d){
   const bloques = [
     !!(d.answer||"").trim(), !!d.mood, !!d.energy,
-    (d.move||[]).length > 0 || d.mins > 0,
+    (d.acts||[]).length > 0,
     !!d.sleep, !!d.water, !!(d.food||"").trim(),
     (d.tasks||[]).length > 0,
     !!(d.diary||"").trim(),
@@ -529,8 +608,19 @@ function statsMes(y, m){
   const ener = regs.filter(x=>x.d.energy).map(x=>x.d.energy);
   const sleep = regs.filter(x=>x.d.sleep).map(x=>x.d.sleep);
   const water = regs.filter(x=>x.d.water).map(x=>x.d.water);
-  const movDias = regs.filter(x=>x.d.mins>0);
-  const mins = movDias.reduce((a,x)=>a+x.d.mins,0);
+  const movDias = regs.filter(x => (x.d.acts||[]).some(a => a.mins > 0));
+  const mins = regs.reduce((a,x) => a + (x.d.acts||[]).reduce((b,y) => b + (y.mins||0), 0), 0);
+  // desglose por tipo de actividad
+  const porAct = {};
+  regs.forEach(x => (x.d.acts||[]).forEach(a => {
+    const k = a.t || "Otro";
+    porAct[k] ||= { mins:0, n:0, rpes:[] };
+    porAct[k].mins += a.mins || 0;
+    porAct[k].n++;
+    if(a.rpe) porAct[k].rpes.push(a.rpe);
+  }));
+  Object.values(porAct).forEach(v => { v.rpe = v.rpes.length ? prom(v.rpes) : 0; delete v.rpes; });
+  const sesiones = Object.values(porAct).reduce((a,v) => a + v.n, 0);
   const pal = regs.reduce((a,x)=>a+palabras(x.d.diary)+palabras(x.d.answer),0);
   const respuestas = regs.filter(x=>(x.d.answer||"").trim()).length;
   const tareasOk = regs.filter(x => x.d.tasks.length && x.d.tasks.every(t => t.done)).length;
@@ -547,9 +637,7 @@ function statsMes(y, m){
   let racha = 0, best = 0;
   dias.forEach(k => { if(registrado(dayData(k,false))){ racha++; best = Math.max(best,racha); } else racha = 0; });
   // tipo de movimiento más frecuente
-  const conteo = {};
-  regs.forEach(x => (x.d.move||[]).forEach(t => conteo[t] = (conteo[t]||0)+1));
-  const topMov = Object.entries(conteo).sort((a,b)=>b[1]-a[1])[0] || null;
+  const topMov = Object.entries(porAct).sort((a,b) => b[1].mins - a[1].mins)[0] || null;
   // gastos
   const porCat = {}; let gasto = 0, nGastos = 0, diaCaro = null;
   dias.forEach(k => {
@@ -560,7 +648,7 @@ function statsMes(y, m){
   });
   const diasConGasto = dias.filter(k => totalDia(k) > 0).length;
   return { dias, regs, total:dias.length, n:regs.length, mood:prom(mood), ener:prom(ener),
-    sleep:prom(sleep), water:prom(water), mins, movN:movDias.length, pal, respuestas,
+    sleep:prom(sleep), water:prom(water), mins, movN:movDias.length, porAct, sesiones, pal, respuestas,
     tareasOk, tareasHechas, tareasTotal, mejor, peor, racha:best, topMov, moodN:mood.length,
     gasto, nGastos, porCat, diaCaro, diasConGasto };
 }
@@ -572,6 +660,7 @@ function renderMes(){
   renderCalendario(y, m);
   renderAgendaMes(y, m);
   renderGastosMes(y, m);
+  renderMovMes(y, m);
   const s = statsMes(y,m);
   const prev = m > 0 ? statsMes(y,m-1) : null;
 
@@ -739,6 +828,49 @@ function renderGastosMes(y, m){
   const top = Object.entries(s.porCat).sort((a,b)=>b[1]-a[1])[0];
   nota.textContent = top ? `Tu categoría más pesada fue ${top[0].toLowerCase()}: ${plata(top[1])}, el ${Math.round(top[1]/s.gasto*100)}% del mes.` : "";
 }
+function renderMovMes(y, m){
+  const s = statsMes(y, m);
+  const tiles = $("movTiles"); tiles.innerHTML = "";
+  const rpes = Object.values(s.porAct).filter(v => v.rpe).map(v => v.rpe);
+  [
+    ["⏱️ Minutos totales", s.mins, "min", `${s.movN} ${s.movN===1?"día activo":"días activos"}`],
+    ["🔁 Sesiones", s.sesiones, "", `${Object.keys(s.porAct).length} ${Object.keys(s.porAct).length===1?"actividad":"actividades"}`],
+    ["🔥 Esfuerzo medio", rpes.length ? r1(prom(rpes)) : "–", rpes.length ? "/10" : "", "percibido"]
+  ].forEach(([k,v,u,sub]) => {
+    const t = el("div","tile");
+    t.appendChild(el("span","k",k));
+    const vv = el("div","v"); vv.textContent = v;
+    if(u) vv.appendChild(el("small",null,u));
+    vv.style.fontSize = "22px";
+    t.appendChild(vv);
+    if(sub) t.appendChild(el("div","s",sub));
+    tiles.appendChild(t);
+  });
+  barrasAct($("movBars"), s.porAct, s.mins);
+  const nota = $("movNota");
+  if(!s.mins){ nota.textContent = "Marcá tus actividades en «Mi día» y acá vas a ver cuántos minutos le diste a cada una."; return; }
+  const top = Object.entries(s.porAct).sort((a,b)=>b[1].mins-a[1].mins)[0];
+  nota.textContent = top ? `Lo que más hiciste fue ${top[0].toLowerCase()}: ${top[1].mins} minutos en ${top[1].n} ${top[1].n===1?"sesión":"sesiones"}${top[1].rpe ? `, con un esfuerzo medio de ${r1(top[1].rpe)}/10` : ""}.` : "";
+}
+function barrasAct(box, porAct, total){
+  box.innerHTML = "";
+  const ent = Object.entries(porAct).sort((a,b) => b[1].mins - a[1].mins);
+  if(!ent.length){ box.appendChild(el("p","empty","Sin actividades registradas todavía.")); return; }
+  ent.forEach(([t,v]) => {
+    const pc = total ? Math.round(v.mins/total*100) : 0;
+    const line = el("div","barline");
+    const nm = el("div","nm");
+    const e = el("span",null, EM_MOV[t] || "🧩"); e.setAttribute("aria-hidden","true");
+    nm.append(e, document.createTextNode(t));
+    line.appendChild(nm);
+    const bar = el("div","bar"); const i = el("i"); i.style.width = Math.max(pc,2) + "%";
+    i.classList.add("deep"); bar.appendChild(i); line.appendChild(bar);
+    line.appendChild(el("div","pc", pc + "%"));
+    box.appendChild(line);
+    const sub = el("p","hint", `${v.mins} min · ${v.n} ${v.n===1?"sesión":"sesiones"}${v.rpe ? ` · esfuerzo ${r1(v.rpe)}/10` : ""}`);
+    sub.style.margin = "2px 0 0"; box.appendChild(sub);
+  });
+}
 function barrasCat(box, porCat, total){
   box.innerHTML = "";
   const ent = Object.entries(porCat).sort((a,b)=>b[1]-a[1]);
@@ -775,7 +907,11 @@ function hitosMes(s, prev, m){
     if(s.mejor) H.push(["🌟", `El día más alto fue el <b>${nombreDia(s.mejor.k)}</b>${(s.mejor.d.diary||"").trim() ? `: «${s.mejor.d.diary.trim().slice(0,90)}${s.mejor.d.diary.trim().length>90?"…":""}»` : "."}`]);
     if(s.peor && s.mejor && s.peor.k !== s.mejor.k) H.push(["🌧️", `El más bajo, el <b>${nombreDia(s.peor.k)}</b>. Mirarlo sin juicio también es información.`]);
   }
-  if(s.mins) H.push(["🏃‍♀️", `Te moviste <b>${s.mins} minutos</b> en ${s.movN} ${s.movN===1?"día":"días"}${s.topMov ? `, sobre todo <b>${s.topMov[0].toLowerCase()}</b>` : ""}.`]);
+  if(s.mins){
+    const det = Object.entries(s.porAct).sort((a,b)=>b[1].mins-a[1].mins)
+      .map(([t,v]) => `${t.toLowerCase()} ${v.mins} min`).join(", ");
+    H.push(["🏃‍♀️", `Te moviste <b>${s.mins} minutos</b> en ${s.movN} ${s.movN===1?"día":"días"}, repartidos en ${det}.`]);
+  }
   else H.push(["🤍", `No registraste movimiento este mes. Si lo hiciste y no lo anotaste, ya sabés dónde está la fuga.`]);
   if(s.sleep) H.push(["🌙", `Dormiste <b>${r1(s.sleep)} horas</b> promedio${s.sleep < 7 ? " — por debajo de las 7 que pide casi cualquier cuerpo adulto" : ""}.`]);
   if(s.water) H.push(["💧", `Tomaste <b>${r1(s.water)} vasos</b> de agua por día en promedio.`]);
@@ -899,6 +1035,15 @@ function renderAno(){
   });
   barrasCat($("gAnoBars"), catAno, gastoAno);
 
+  const actAno = {};
+  ms.forEach(x => Object.entries(x.porAct).forEach(([t,v]) => {
+    actAno[t] ||= { mins:0, n:0, rpeSum:0, rpeN:0 };
+    actAno[t].mins += v.mins; actAno[t].n += v.n;
+    if(v.rpe){ actAno[t].rpeSum += v.rpe * v.n; actAno[t].rpeN += v.n; }
+  }));
+  Object.values(actAno).forEach(v => { v.rpe = v.rpeN ? v.rpeSum/v.rpeN : 0; });
+  barrasAct($("movAnoBars"), actAno, Object.values(actAno).reduce((a,v)=>a+v.mins,0));
+
   const cards = $("anoCards"); cards.innerHTML = "";
   ms.forEach((s,i) => {
     const c = el("div","ycard" + (s.n ? "" : " void"));
@@ -951,7 +1096,12 @@ function hitosAno(ms, y, totalN, allMood, mins, movN, pal, resp, best){
     H.push(["💭", `Tu mejor mes de ánimo fue <b>${MESES[alto.i]}</b> (${r1(alto.s.mood)}/5); el más cuesta arriba, <b>${MESES[bajo.i]}</b> (${r1(bajo.s.mood)}/5).`]);
   }
   const masActivo = ms.map((s,i)=>({s,i})).filter(x=>x.s.mins).sort((a,b)=>b.s.mins-a.s.mins)[0];
-  if(masActivo) H.push(["🏃‍♀️", `Te moviste <b>${Math.round(mins/60)} horas</b> en total, repartidas en <b>${movN} días</b>. El mes más activo fue <b>${MESES[masActivo.i]}</b>, con ${masActivo.s.mins} minutos.`]);
+  if(masActivo){
+    const aa = {};
+    ms.forEach(x => Object.entries(x.porAct).forEach(([t,v]) => aa[t] = (aa[t]||0) + v.mins));
+    const top = Object.entries(aa).sort((a,b)=>b[1]-a[1])[0];
+    H.push(["🏃‍♀️", `Te moviste <b>${Math.round(mins/60)} horas</b> en total, repartidas en <b>${movN} días</b>. El mes más activo fue <b>${MESES[masActivo.i]}</b>${top ? `, y la actividad que más sostuviste, <b>${top[0].toLowerCase()}</b>, con ${Math.round(top[1]/60)} horas` : ""}.`]);
+  }
   const masEscrito = ms.map((s,i)=>({s,i})).filter(x=>x.s.pal).sort((a,b)=>b.s.pal-a.s.pal)[0];
   if(pal) H.push(["🖊️", `Escribiste <b>${pal} palabras</b> sobre tu propia vida y respondiste <b>${resp}</b> preguntas${masEscrito ? `. Donde más escribiste fue en <b>${MESES[masEscrito.i]}</b>` : ""}.`]);
   const gastoAno = ms.reduce((a,x)=>a+x.gasto,0);
@@ -1056,9 +1206,9 @@ document.querySelectorAll(".stepper").forEach(st => {
   st.querySelectorAll("button").forEach(b => {
     b.onclick = () => {
       const d = dayData(iso(cur), true), k = st.dataset.step, delta = parseFloat(b.dataset.d);
-      const lim = { mins:[0,600], rpe:[0,10], sleep:[0,14], water:[0,20] }[k];
-      const campo = k === "sleep" ? "sleep" : k;
-      d[campo] = Math.min(lim[1], Math.max(lim[0], r1((d[campo]||0) + delta)));
+      const lim = { sleep:[0,14], water:[0,20] }[k];
+      if(!lim) return;
+      d[k] = Math.min(lim[1], Math.max(lim[0], r1((d[k]||0) + delta)));
       save(); renderDia();
     };
   });

@@ -1,7 +1,7 @@
 /* Guarda la agenda en el dispositivo para que abra sin internet.
    Con conexión siempre busca primero la versión más nueva, así una
    corrección llega en cuanto se abre la app, sin tener que cerrarla dos veces. */
-const CACHE = "mi-agenda-v5";
+const CACHE = "mi-agenda-v6";
 const ARCHIVOS = [
   "./", "./index.html", "./app.js", "./questions.js",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
